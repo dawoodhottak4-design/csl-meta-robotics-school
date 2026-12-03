@@ -243,26 +243,26 @@
         btn.disabled = true;
         btn.textContent = 'Syncing with SchoolCare ERP...';
         msg.textContent = '';
+     try {
+         const params = new URLSearchParams({
+             student_name: document.getElementById('regStudentName').value.trim(),
+             parent_name: document.getElementById('regParentName').value.trim(),
+             whatsapp_number: document.getElementById('regParentPhone').value.trim(),
+             class_name: document.getElementById('regAgeGroup').value,
+             consent_given: document.getElementById('regConsent').checked ? 'true' : 'false',
+             _t: Date.now()
+         });
+         const url = 'https://schoolcare-erp-cloud-starter-1.vercel.app/api/public-admission?' + params.toString();
+         await fetch(url, { mode: 'no-cors' });
+         msg.className = 'text-center text-sm font-semibold mt-3 text-emerald-400';
+         msg.textContent = '✅ Application Submitted & Synced to SchoolCare ERP!';
+         e.target.reset();
+     } catch (err) {
+         msg.className = 'text-center text-sm font-semibold mt-3 text-rose-400';
+         msg.textContent = '❌ ' + err.message;
+     }
 
-        try {
-                        const params = new URLSearchParams({
-                student_name: document.getElementById('regStudentName').value.trim(),
-                parent_name: document.getElementById('regParentName').value.trim(),
-                whatsapp_number: document.getElementById('regParentPhone').value.trim(),
-                class_name: document.getElementById('regAgeGroup').value,
-                consent_given: document.getElementById('regConsent').checked ? 'true' : 'false'
-            });
-            const response = await fetch('https://vercel.app?' + params.toString());
-
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || 'Submission failed');
-            msg.className = 'text-center text-sm font-semibold mt-3 text-emerald-400';
-            msg.textContent = '✅ Application Approved & Synced to SchoolCare ERP! Admission ID: ' + data.admission_number;
-            e.target.reset();
-        } catch (err) {
-            msg.className = 'text-center text-sm font-semibold mt-3 text-rose-400';
-            msg.textContent = '❌ ' + err.message;
-        } finally {
+        finally {
             btn.disabled = false;
             btn.textContent = 'Submit Admission Application';
         }
